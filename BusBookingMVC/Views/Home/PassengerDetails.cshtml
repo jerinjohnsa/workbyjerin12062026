@@ -1,0 +1,216 @@
+﻿@model BusBookingMVC.Models.MultipleBooking
+
+@{
+    ViewData["Title"] = "Passenger Details";
+}
+
+<style>
+    .passenger-page {
+        min-height: 75vh;
+        padding: 50px 15px;
+        background: #f5f7fb;
+    }
+
+    .passenger-card {
+        max-width: 600px;
+        margin: auto;
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+    }
+
+    .passenger-header {
+        background: linear-gradient(135deg, #173b70, #3674c5);
+        color: white;
+        padding: 32px;
+        text-align: center;
+    }
+
+        .passenger-header h2 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .passenger-header p {
+            margin: 0;
+            opacity: 0.85;
+        }
+
+    .passenger-body {
+        padding: 32px;
+    }
+
+    .section-title {
+        font-weight: 700;
+        color: #26364a;
+        margin-bottom: 22px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #49566a;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #dce2eb;
+    }
+
+        .form-control:focus {
+            border-color: #3674c5;
+            box-shadow: 0 0 0 3px rgba(54, 116, 197, 0.12);
+        }
+
+    .booking-summary {
+        background: #f5f8fc;
+        border: 1px solid #e3eaf3;
+        padding: 20px;
+        border-radius: 14px;
+        margin: 24px 0;
+    }
+
+    .summary-label {
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-weight: 700;
+        color: #26364a;
+        margin-bottom: 0;
+    }
+
+    .seat-summary {
+        color: #087f5b;
+        background: #e8f7f1;
+        padding: 6px 12px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    .confirm-btn {
+        padding: 13px;
+        border-radius: 10px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #2563a6, #3674c5);
+        border: none;
+    }
+
+        .confirm-btn:hover {
+            background: #173b70;
+        }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+        color: #3674c5;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+    @@media (max-width: 576px) {
+        .passenger-body {
+            padding: 22px;
+        }
+
+        .passenger-header {
+            padding: 26px 20px;
+        }
+    }
+</style>
+
+<div class="passenger-page">
+    <div class="passenger-card">
+
+        <div class="passenger-header">
+            <h2>Passenger Details</h2>
+            <p>Enter your details to confirm your bus booking.</p>
+        </div>
+
+        <div class="passenger-body">
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @ViewBag.Error
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <form asp-controller="Home"
+                  asp-action="PassengerDetails"
+                  method="post">
+
+                <input type="hidden" asp-for="BusId" />
+
+                @for (int i = 0; i < Model.SeatNumbers.Count; i++)
+                {
+                    <input type="hidden"
+                           name="SeatNumbers[@i]"
+                           value="@Model.SeatNumbers[i]" />
+                }
+
+                <h5 class="section-title">Passenger Information</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Passenger Name</label>
+                    <input asp-for="PassengerName"
+                           class="form-control"
+                           placeholder="Enter passenger name"
+                           required />
+                </div>
+
+                <div class="booking-summary">
+                    <h6 class="fw-bold mb-3">Booking Summary</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-6">
+                            <div class="summary-label">Bus ID</div>
+                            <p class="summary-value">#@Model.BusId</p>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="summary-label">Total Seats</div>
+                            <p class="summary-value">@Model.SeatNumbers.Count</p>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="summary-label">Selected Seats</div>
+                            <p class="summary-value">
+                                <span class="seat-summary">
+                                    @string.Join(", ", Model.SeatNumbers)
+                                </span>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary confirm-btn w-100">
+                    Confirm Booking →
+                </button>
+
+                <a asp-controller="Home"
+                   asp-action="SelectSeats"
+                   asp-route-busId="@Model.BusId"
+                   class="back-link">
+                    ← Go Back to Seat Selection
+                </a>
+
+            </form>
+        </div>
+    </div>
+</div>

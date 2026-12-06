@@ -1,0 +1,316 @@
+﻿@model List<BusBookingMVC.Models.Seat>
+
+@{
+    ViewData["Title"] = "Select Seats";
+}
+
+<style>
+    .seat-page {
+        min-height: 75vh;
+        padding: 45px 15px;
+        background: #f5f7fb;
+    }
+
+    .seat-header {
+        background: linear-gradient(135deg, #173b70, #3674c5);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(23, 59, 112, 0.12);
+    }
+
+        .seat-header h2 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .seat-header p {
+            margin: 0;
+            opacity: 0.85;
+        }
+
+    .seat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .seat-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 28px;
+        color: #49566a;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .legend-box {
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+    }
+
+    .legend-available {
+        background: white;
+        border: 2px solid #198754;
+    }
+
+    .legend-booked {
+        background: #dc3545;
+    }
+
+    .legend-selected {
+        background: #0d6efd;
+    }
+
+    .driver-section {
+        max-width: 420px;
+        margin: 0 auto 28px;
+        text-align: right;
+        padding: 12px 18px;
+        background: #f1f4f9;
+        border-radius: 10px;
+        color: #49566a;
+        font-weight: 600;
+    }
+
+    .seat-grid {
+        max-width: 520px;
+        margin: auto;
+    }
+
+    .seat-column {
+        margin-bottom: 16px;
+    }
+
+    .seat-btn {
+        width: 100%;
+        height: 48px;
+        border-radius: 10px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .seat-btn:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .seat-btn:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+    .seat-summary {
+        background: #f5f8fc;
+        border: 1px solid #e3eaf3;
+        border-radius: 14px;
+        padding: 22px;
+        margin-top: 30px;
+    }
+
+    .summary-label {
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #26364a;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .continue-btn {
+        padding: 13px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        min-width: 180px;
+    }
+
+        .continue-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 18px;
+        color: #3674c5;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+    @@media (max-width: 576px) {
+        .seat-card {
+            padding: 18px;
+        }
+
+        .seat-header {
+            padding: 24px 20px;
+        }
+
+        .seat-legend {
+            gap: 12px;
+        }
+
+        .seat-btn {
+            height: 43px;
+        }
+    }
+</style>
+
+<div class="seat-page">
+    <div class="container">
+
+        <div class="seat-header">
+            <h2>Select Your Seats</h2>
+            <p>Choose your preferred seats and continue with your booking.</p>
+            <p class="mt-2 fw-semibold">Bus ID: #@ViewBag.BusId</p>
+        </div>
+
+        <div class="seat-card">
+
+            <div class="seat-legend">
+                <div class="legend-item">
+                    <span class="legend-box legend-available"></span>
+                    Available
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-box legend-booked"></span>
+                    Booked
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-box legend-selected"></span>
+                    Selected
+                </div>
+            </div>
+
+            <div class="driver-section">
+                <span>🚍 Driver</span>
+            </div>
+
+            <h5 class="text-center fw-bold mb-4">Seat Layout</h5>
+
+            <div class="seat-grid">
+                <div class="row">
+                    @foreach (var seat in Model)
+                    {
+                        <div class="col-3 col-md-2 seat-column">
+                            @if (seat.IsBooked)
+                            {
+                                <button class="btn btn-danger seat-btn" disabled>
+                                    @seat.SeatNumber
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-success seat-btn"
+                                        id="seat-@seat.SeatNumber"
+                                        type="button"
+                                        onclick="toggleSeat(@seat.SeatNumber)">
+                                    @seat.SeatNumber
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="seat-summary">
+
+                <h5 class="fw-bold mb-3">Booking Summary</h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+                        <div class="summary-label">Selected Seats</div>
+                        <p class="summary-value" id="selectedSeats">None</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="summary-label">Total Seats</div>
+                        <p class="summary-value" id="totalSeats">0</p>
+                    </div>
+
+                </div>
+
+                <form asp-controller="Home"
+                      asp-action="PassengerDetails"
+                      method="get">
+
+                    <input type="hidden"
+                           name="busId"
+                           value="@ViewBag.BusId" />
+
+                    <input type="hidden"
+                           name="seatNumbers"
+                           id="seatNumbers" />
+
+                    <button type="submit"
+                            id="continueBtn"
+                            class="btn btn-primary continue-btn mt-4"
+                            disabled>
+                        Continue →
+                    </button>
+                </form>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="back-link">
+                    ← Back to Available Buses
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSeats = [];
+
+    function toggleSeat(seatNumber) {
+        const button = document.getElementById("seat-" + seatNumber);
+
+        if (selectedSeats.includes(seatNumber)) {
+            selectedSeats = selectedSeats.filter(s => s !== seatNumber);
+            button.classList.remove("btn-primary");
+            button.classList.add("btn-outline-success");
+        } else {
+            selectedSeats.push(seatNumber);
+            button.classList.remove("btn-outline-success");
+            button.classList.add("btn-primary");
+        }
+
+        selectedSeats.sort((a, b) => a - b);
+
+        document.getElementById("selectedSeats").innerText =
+            selectedSeats.length ? selectedSeats.join(", ") : "None";
+
+        document.getElementById("totalSeats").innerText =
+            selectedSeats.length;
+
+        document.getElementById("seatNumbers").value =
+            selectedSeats.join(",");
+
+        document.getElementById("continueBtn").disabled =
+            selectedSeats.length === 0;
+    }
+</script>

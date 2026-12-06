@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BusBookingAPI/BusBookingAPI.csproj" />
+  <Project Path="BusBookingMVC/BusBookingMVC.csproj" />
+</Solution>

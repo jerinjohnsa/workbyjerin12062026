@@ -1,0 +1,357 @@
+﻿@model List<BusBookingMVC.Models.Bus>
+
+@{
+    ViewData["Title"] = "Available Buses";
+}
+
+<style>
+    body {
+        background: #f4f7fb;
+    }
+
+    .bus-hero {
+        background: linear-gradient(120deg, #102a43, #176b87);
+        color: white;
+        padding: 55px 25px 100px;
+        border-radius: 0 0 30px 30px;
+    }
+
+        .bus-hero h1 {
+            font-weight: 800;
+            font-size: 36px;
+        }
+
+        .bus-hero p {
+            color: #d7e8f0;
+        }
+
+    .search-wrapper {
+        margin-top: -65px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .search-card {
+        background: white;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.09);
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #dce3ea;
+    }
+
+        .form-control:focus {
+            border-color: #176b87;
+            box-shadow: 0 0 0 3px rgba(23,107,135,0.12);
+        }
+
+    .search-btn {
+        background: #176b87;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        width: 100%;
+    }
+
+        .search-btn:hover {
+            background: #102a43;
+            color: white;
+        }
+
+    .section-title {
+        font-weight: 750;
+        color: #172b4d;
+    }
+
+    .bus-card {
+        background: white;
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.25s ease;
+        height: 100%;
+    }
+
+        .bus-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.10);
+        }
+
+    .bus-card-body {
+        padding: 23px;
+    }
+
+    .bus-name {
+        font-size: 19px;
+        font-weight: 750;
+        color: #172b4d;
+    }
+
+    .bus-type {
+        color: #718096;
+        font-size: 13px;
+    }
+
+    .route {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f5f8fb;
+        padding: 17px;
+        border-radius: 12px;
+        margin: 20px 0;
+    }
+
+    .route-city {
+        font-weight: 700;
+        color: #253858;
+        font-size: 15px;
+    }
+
+    .route-arrow {
+        color: #176b87;
+        font-size: 22px;
+    }
+
+    .info-label {
+        color: #8492a6;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #253858;
+        font-weight: 650;
+        font-size: 14px;
+    }
+
+    .price {
+        font-size: 23px;
+        font-weight: 800;
+        color: #176b87;
+    }
+
+    .book-btn {
+        display: block;
+        text-align: center;
+        background: #176b87;
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 650;
+        transition: 0.2s;
+    }
+
+        .book-btn:hover {
+            background: #102a43;
+            color: white;
+        }
+
+    .bus-count {
+        color: #718096;
+        font-size: 14px;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 50px 20px;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    @@media (max-width: 768px) {
+        .bus-hero {
+            padding: 40px 20px 90px;
+        }
+
+            .bus-hero h1 {
+                font-size: 28px;
+            }
+
+        .search-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="bus-hero">
+    <div class="container">
+        <h1>Find Your Perfect Journey</h1>
+        <p class="mb-0">
+            Discover buses, compare fares and book your seats with ease.
+        </p>
+    </div>
+</div>
+
+<div class="container search-wrapper">
+
+    <!-- Search Section -->
+    <div class="search-card mb-5">
+        <h5 class="fw-bold mb-4">Search Your Bus</h5>
+
+        <form asp-controller="Home"
+              asp-action="Search"
+              method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">From</label>
+                    <input type="text"
+                           name="source"
+                           class="form-control"
+                           placeholder="Departure city"
+                           required />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">To</label>
+                    <input type="text"
+                           name="destination"
+                           class="form-control"
+                           placeholder="Destination city"
+                           required />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Journey Date</label>
+                    <input type="date"
+                           name="journeyDate"
+                           class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" class="search-btn">
+                        Search Buses
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Available Buses -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="section-title mb-1">Available Buses</h3>
+            <span class="bus-count">
+                @Model?.Count ?? 0 buses found
+            </span>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-state shadow-sm">
+            <h4 class="fw-bold">No buses found</h4>
+            <p class="text-muted">
+                Try searching with a different route or journey date.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var bus in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="bus-card shadow-sm">
+
+                        <div class="bus-card-body">
+
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="bus-name">
+                                        @bus.BusName
+                                    </div>
+                                    <div class="bus-type">
+                                        Bus Service
+                                    </div>
+                                </div>
+
+                                <span class="badge bg-success-subtle text-success">
+                                    Available
+                                </span>
+                            </div>
+
+                            <!-- Route -->
+                            <div class="route">
+
+                                <div>
+                                    <div class="info-label">FROM</div>
+                                    <div class="route-city">@bus.Source</div>
+                                </div>
+
+                                <div class="route-arrow">
+                                    →
+                                </div>
+
+                                <div class="text-end">
+                                    <div class="info-label">TO</div>
+                                    <div class="route-city">@bus.Destination</div>
+                                </div>
+
+                            </div>
+
+                            <!-- Journey Information -->
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-6">
+                                    <div class="info-label">Journey Date</div>
+                                    <div class="info-value">
+                                        @bus.JourneyDate.ToString("dd MMM yyyy")
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="info-label">Departure</div>
+                                    <div class="info-value">
+                                        @bus.JourneyDate.ToString("hh:mm tt")
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="info-label">Total Seats</div>
+                                    <div class="info-value">
+                                        @bus.TotalSeats Seats
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="info-label">Price per Seat</div>
+                                    <div class="price">
+                                        ₹@bus.Price
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <a asp-controller="Home"
+                               asp-action="SelectSeats"
+                               asp-route-busId="@bus.Id"
+                               class="book-btn">
+                                Book Your Seats →
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

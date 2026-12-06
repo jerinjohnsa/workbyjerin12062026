@@ -1,0 +1,248 @@
+﻿@model List<BusBookingMVC.Models.Booking>
+
+@{
+    ViewData["Title"] = "Booking History";
+}
+
+<style>
+    .history-page {
+        min-height: 75vh;
+        padding: 45px 15px;
+        background: #f5f7fb;
+    }
+
+    .history-header {
+        background: linear-gradient(135deg, #173b70, #3674c5);
+        color: white;
+        padding: 32px;
+        border-radius: 20px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(23, 59, 112, 0.12);
+    }
+
+        .history-header h2 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .history-header p {
+            margin: 0;
+            opacity: 0.85;
+        }
+
+    .history-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+    }
+
+    .booking-table {
+        min-width: 750px;
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .booking-table thead th {
+            background: #f1f4f9;
+            color: #49566a;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 16px;
+            border-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .booking-table tbody td {
+            padding: 17px 16px;
+            color: #343a40;
+        }
+
+        .booking-table tbody tr:hover {
+            background: #f8faff;
+        }
+
+    .booking-id {
+        font-weight: 700;
+        color: #2563a6;
+    }
+
+    .seat-badge {
+        display: inline-block;
+        background: #e8f7f1;
+        color: #087f5b;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .cancel-btn {
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        background: white;
+        border-radius: 18px;
+        padding: 55px 20px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h4 {
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+    }
+
+    .history-actions {
+        margin-top: 24px;
+    }
+
+        .history-actions .btn {
+            padding: 11px 20px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+    @@media (max-width: 576px) {
+        .history-header {
+            padding: 25px 20px;
+        }
+
+        .history-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="history-page">
+    <div class="container">
+
+        <div class="history-header">
+            <h2>My Booking History</h2>
+            <p>View and manage all your bus ticket bookings.</p>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon">🚌</div>
+                <h4>No Bookings Found</h4>
+                <p>You haven't booked any bus tickets yet.</p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-primary mt-2">
+                    Book Your First Ticket
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="history-card">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Your Bookings</h5>
+                    <span class="badge bg-primary rounded-pill">
+                        @Model.Count booking(s)
+                    </span>
+                </div>
+
+                <table class="table table-hover booking-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Passenger</th>
+                            <th>Bus ID</th>
+                            <th>Seat Number</th>
+                            <th>Booking Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var booking in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="booking-id">#@booking.Id</span>
+                                </td>
+
+                                <td class="fw-semibold">
+                                    @booking.PassengerName
+                                </td>
+
+                                <td>@booking.BusId</td>
+
+                                <td>
+                                    <span class="seat-badge">
+                                        Seat @booking.SeatNumber
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @booking.BookingDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    <form asp-controller="Home"
+                                          asp-action="CancelBooking"
+                                          method="post"
+                                          onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                                        <input type="hidden"
+                                               name="bookingId"
+                                               value="@booking.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm cancel-btn">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="history-actions">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                ← Back to Home
+            </a>
+        </div>
+
+    </div>
+</div>

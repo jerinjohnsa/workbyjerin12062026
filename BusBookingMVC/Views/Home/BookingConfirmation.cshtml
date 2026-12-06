@@ -1,0 +1,167 @@
+﻿@model BusBookingMVC.Models.MultipleBooking
+
+@{
+    ViewData["Title"] = "Booking Confirmation";
+}
+
+<style>
+    .confirmation-page {
+        min-height: 75vh;
+        padding: 55px 15px;
+        background: #f5f7fb;
+    }
+
+    .confirmation-card {
+        max-width: 650px;
+        margin: auto;
+        background: #fff;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    .confirmation-header {
+        background: linear-gradient(135deg, #087f5b, #20c997);
+        color: white;
+        padding: 40px 25px;
+        text-align: center;
+    }
+
+    .success-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+        border: 2px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .confirmation-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .confirmation-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .confirmation-body {
+        padding: 32px;
+    }
+
+    .booking-label {
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .booking-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 0;
+    }
+
+    .detail-item {
+        padding: 16px;
+        background: #f8f9fc;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .seat-details {
+        background: #e8f7f1;
+        border: 1px solid #c3ead9;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+        .confirmation-actions .btn {
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+    @@media (max-width: 576px) {
+        .confirmation-body {
+            padding: 22px;
+        }
+    }
+</style>
+
+<div class="confirmation-page">
+    <div class="confirmation-card">
+
+        <div class="confirmation-header">
+            <div class="success-icon">✓</div>
+            <h2>Booking Successful!</h2>
+            <p>Your bus tickets have been confirmed.</p>
+        </div>
+
+        <div class="confirmation-body">
+
+            <h5 class="fw-bold mb-4">Booking Summary</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <div class="booking-label">Passenger Name</div>
+                        <p class="booking-value">@Model.PassengerName</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <div class="booking-label">Bus ID</div>
+                        <p class="booking-value">#@Model.BusId</p>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="detail-item seat-details">
+                        <div class="booking-label">Selected Seats</div>
+                        <p class="booking-value">
+                            @string.Join(", ", Model.SeatNumbers)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="detail-item">
+                        <div class="booking-label">Total Seats</div>
+                        <p class="booking-value">
+                            @Model.SeatNumbers.Count
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="confirmation-actions">
+                <a asp-controller="Home"
+                   asp-action="BookingHistory"
+                   class="btn btn-primary">
+                    View Booking History →
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to Home
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
